@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>MindSync AI | Workplace Wellness Prototype</title>
+    <!-- Tailwind CSS + Font Awesome + Chart.js -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        /* custom smooth transitions and card styling */
+        body {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e9dff9 100%);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .card-glass {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+        }
+        .tab-active {
+            background: linear-gradient(110deg, #0d9488, #7c3aed);
+            color: white;
+            box-shadow: 0 8px 20px -8px rgba(13, 148, 136, 0.4);
+        }
+        .tab-inactive {
+            background: white;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+        .tab-inactive:hover {
+            background: #f8fafc;
+            border-color: #0d9488;
+        }
+        .risk-badge {
+            background: linear-gradient(115deg, #ccfbf1, #e9d5ff);
+            border-radius: 80px;
+        }
+        button, .tab-btn {
+            transition: all 0.2s ease;
+        }
+        .chat-bubble-user {
+            background: #0d9488;
+            color: white;
+            border-radius: 1.5rem 1.5rem 0.5rem 1.5rem;
+        }
+        .chat-bubble-bot {
+            background: #f1f5f9;
+            color: #1e293b;
+            border-radius: 1.5rem 1.5rem 1.5rem 0.5rem;
+            border-left: 4px solid #7c3aed;
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            ring: 2px solid #0d9488;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="max-w-6xl mx-auto px-4 py-6 md:py-10">
+        <!-- header -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-br from-teal-600 to-purple-700 w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg">
+                    <i class="fas fa-brain text-white text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-bold bg-gradient-to-r from-teal-700 to-purple-800 bg-clip-text text-transparent">MindSync AI</h1>
+                    <p class="text-slate-500 text-sm">predict burnout · protect people</p>
+                </div>
+            </div>
+            <div class="text-xs text-slate-400 bg-white/60 px-4 py-1.5 rounded-full shadow-sm">
+                <i class="fas fa-shield-alt text-teal-600 mr-1"></i> anonymous · privacy-first
+            </div>
+        </div>
+
+        <!-- TABS -->
+        <div class="flex flex-wrap gap-3 mb-8 border-b border-white/40 pb-2">
+            <button id="tabCheckinBtn" class="tab-btn px-6 py-2.5 rounded-full font-semibold flex items-center gap-2 transition tab-active shadow-md">
+                <i class="fas fa-clipboard-list"></i> Anonymous Check-in
+            </button>
+            <button id="tabChatBtn" class="tab-btn px-6 py-2.5 rounded-full font-semibold flex items-center gap-2 tab-inactive">
+                <i class="fas fa-robot"></i> AI Wellness Chat
+            </button>
+            <button id="tabAdminBtn" class="tab-btn px-6 py-2.5 rounded-full font-semibold flex items-center gap-2 tab-inactive">
+                <i class="fas fa-chart-line"></i> HR Dashboard
+            </button>
+        </div>
+
+        <!-- ================= SECTION 1: CHECK-IN ================= -->
+        <div id="checkinSection" class="section-card transition-all duration-300">
+            <div class="card-glass p-6 md:p-8">
+                <div class="flex items-center gap-3 mb-5">
+                    <i class="fas fa-user-secret text-teal-600 text-2xl"></i>
+                    <h2 class="text-2xl font-bold text-slate-800">Anonymous wellbeing check-in</h2>
+                </div>
+                <p class="text-slate-500 mb-6">4 quick questions · totally anonymous · helps track burnout signals</p>
+
+                <div id="checkinFormContainer">
+                    <div class="space-y-6">
+                        <!-- dynamic questions -->
+                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-100">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-medium text-slate-700">1. Over the past week, how often have you felt tired or drained?</span>
+                                <span class="text-xs text-teal-600 bg-teal-50 px-2 py-0.5 rounded-full">energy</span>
+                            </div>
+                            <div class="flex gap-2 sm:gap-4 mt-3">
+                                <select id="q1" class="w-full bg-white border border-slate-300 rounded-xl p-3 focus:ring-2 focus:ring-teal-400">
+                                    <option value="0">0 - Never</option>
+                                    <option value="1">1 - Rarely</option>
+                                    <option value="2">2 - Sometimes</option>
+                                    <option value="3">3 - Often</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-100">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-medium text-slate-700">2. Felt negative or cynical about your job?</span>
+                                <span class="text-xs text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">mood</span>
+                            </div>
+                            <select id="q2" class="w-full bg-white border border-slate-300 rounded-xl p-3">
+                                <option value="0">0 - Never</option>
+                                <option value="1">1 - Rarely</option>
+                                <option value="2">2 - Sometimes</option>
+                                <option value="3">3 - Often</option>
+                            </select>
+                        </div>
+                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-100">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-medium text-slate-700">3. Difficulty focusing on work tasks?</span>
+                                <span class="text-xs text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">focus</span>
+                            </div>
+                            <select id="q3" class="w-full bg-white border border-slate-300 rounded-xl p-3">
+                                <option value="0">0 - Never</option>
+                                <option value="1">1 - Rarely</option>
+                                <option value="2">2 - Sometimes</option>
+                                <option value="3">3 - Often</option>
+                            </select>
+                        </div>
+                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-100">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-medium text-slate-700">4. Slept less than 6 hours on average?</span>
+                                <span class="text-xs text-teal-600 bg-teal-50 px-2 py-0.5 rounded-full">sleep</span>
+                            </div>
+                            <select id="q4" class="w-full bg-white border border-slate-300 rounded-xl p-3">
+                                <option value="0">0 - Never</option>
+                                <option value="1">1 - Rarely</option>
+                                <option value="2">2 - Sometimes</option>
+                                <option value="3">3 - Often</option>
+                            </select>
+                        </div>
+                        <button id="submitCheckinBtn" class="w-full bg-gradient-to-r from-teal-600 to-purple-700 hover:from-teal-700 hover:to-purple-800 text-white font-bold py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2"><i class="fas fa-check-circle"></i> Submit & get risk score</button>
+                    </div>
+                </div>
+
+                <!-- result area after submission -->
+                <div id="checkinResult" class="mt-8 hidden transition-all"></div>
+                <!-- user trend display for returning user -->
+                <div id="trendInfo" class="mt-5 text-sm text-slate-500 border-t pt-4 hidden"></div>
+            </div>
+        </div>
+
+        <!-- ================= SECTION 2: AI CHAT ================= -->
+        <div id="chatSection" class="section-card hidden transition-all duration-300">
+            <div class="card-glass p-6 md:p-8">
+                <div class="flex items-center gap-3 mb-2">
+                    <i class="fas fa-comments text-purple-600 text-2xl"></i>
+                    <h2 class="text-2xl font-bold text-slate-800">AI Wellness Companion <span class="text-sm font-normal text-teal-600">24/7</span></h2>
+                </div>
+                <p class="text-slate-500 text-sm mb-6">Private & supportive — get coping strategies, micro-interventions, and wellness tips.</p>
+                
+                <!-- Chat container -->
+                <div id="chatMessages" class="h-80 overflow-y-auto bg-slate-50 rounded-2xl p-4 flex flex-col gap-3 mb-4 border border-slate-200 scrollbar-hide shadow-inner"></div>
+                <div class="flex gap-3">
+                    <input type="text" id="chatInput" placeholder="How are you feeling? e.g., 'feeling overwhelmed' or 'anxious about work'" class="flex-1 bg-white border border-slate-300 rounded-xl p-3 focus:ring-2 focus:ring-purple-400">
+                    <button id="sendChatBtn" class="bg-purple-700 hover:bg-purple-800 text-white px-5 rounded-xl shadow transition flex items-center gap-2"><i class="fas fa-paper-plane"></i> Send</button>
+                </div>
+                <p class="text-xs text-slate-400 mt-3 flex items-center gap-1"><i class="fas fa-lock"></i> AI responses are anonymous & not stored personally. For demo, AI uses smart coping library (Claude-ready later).</p>
+            </div>
+        </div>
+
+        <!-- ================= SECTION 3: HR DASHBOARD ================= -->
+        <div id="adminSection" class="section-card hidden transition-all duration-300">
+            <div class="card-glass p-6 md:p-8">
+                <div class="flex flex-wrap justify-between items-center mb-5">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-chart-simple text-teal-600 text-2xl"></i>
+                        <h2 class="text-2xl font-bold text-slate-800">HR Wellness Dashboard</h2>
+                    </div>
+                    <div class="bg-slate-100 rounded-full px-3 py-1 text-xs font-mono text-slate-600"><i class="fas fa-key"></i> protected access</div>
+                </div>
+                
+                <!-- password gate -->
+                <div id="adminGate" class="bg-amber-50 rounded-xl p-5 mb-5 border border-amber-200">
+                    <label class="block font-medium text-slate-700 mb-2">🔐 Admin access required</label>
+                    <div class="flex gap-3">
+                        <input type="password" id="adminPassword" placeholder="Enter password" class="flex-1 border border-slate-300 rounded-xl p-2 bg-white">
+                        <button id="unlockAdminBtn" class="bg-slate-800 hover:bg-slate-900 text-white px-5 rounded-xl transition">Unlock</button>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2">Demo password: <strong class="font-mono bg-white px-2 py-0.5 rounded">admin123</strong></p>
+                </div>
+                
+                <!-- dashboard content hidden until auth -->
+                <div id="adminContent" class="hidden transition-all">
+                    <!-- KPI row -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                        <div class="bg-gradient-to-br from-teal-50 to-white rounded-xl p-4 border border-teal-100 shadow-sm">
+                            <p class="text-slate-500 text-sm">📋 Total check-ins (all time)</p>
+                            <p id="totalCheckinsStat" class="text-3xl font-bold text-teal-700">0</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-purple-50 to-white rounded-xl p-4 border border-purple-100 shadow-sm">
+                            <p class="text-slate-500 text-sm">🏢 High risk teams (avg > 65%)</p>
+                            <p id="highRiskTeamsStat" class="text-3xl font-bold text-purple-700">-</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-slate-100 to-white rounded-xl p-4 border border-slate-200 shadow-sm">
+                            <p class="text-slate-500 text-sm">⚠️ Today's submissions</p>
+                            <p id="todaySubmissions" class="text-3xl font-bold text-slate-700">0</p>
+                        </div>
+                    </div>
+
+                    <!-- Team Risk Heatmap -->
+                    <div class="mb-8">
+                        <h3 class="font-semibold text-lg flex items-center gap-2 text-slate-700"><i class="fas fa-fire text-orange-500"></i> Team Risk Heatmap</h3>
+                        <div class="grid md:grid-cols-2 gap-4 mt-3">
+                            <div class="bg-slate-50 rounded-2xl p-4">
+                                <div class="flex justify-between mb-1"><span>🧑‍💻 Engineering</span><span id="engRisk" class="font-bold">72%</span></div>
+                                <div class="w-full bg-slate-200 rounded-full h-2.5"><div id="engBar" class="bg-red-500 h-2.5 rounded-full" style="width: 72%"></div></div>
+                                <div class="flex justify-between mt-2"><span>📈 Sales</span><span id="salesRisk" class="font-bold">45%</span></div>
+                                <div class="w-full bg-slate-200 rounded-full h-2.5"><div id="salesBar" class="bg-yellow-500 h-2.5 rounded-full" style="width: 45%"></div></div>
+                                <div class="flex justify-between mt-2"><span>🎨 Product</span><span id="prodRisk" class="font-bold">58%</span></div>
+                                <div class="w-full bg-slate-200 rounded-full h-2.5"><div id="prodBar" class="bg-orange-400 h-2.5 rounded-full" style="width: 58%"></div></div>
+                                <div class="flex justify-between mt-2"><span>⚙️ Operations</span><span id="opsRisk" class="font-bold">33%</span></div>
+                                <div class="w-full bg-slate-200 rounded-full h-2.5"><div id="opsBar" class="bg-emerald-500 h-2.5 rounded-full" style="width: 33%"></div></div>
+                            </div>
+                            <div class="bg-slate-50 rounded-2xl p-4 flex items-center justify-center text-slate-500 text-sm"><i class="fas fa-chart-line mr-2 text-teal-500"></i> Real-time aggregated risk (updated from check-ins)</div>
+                        </div>
+                    </div>
+
+                    <!-- Trend chart -->
+                    <div class="mb-4">
+                        <h3 class="font-semibold text-slate-700 mb-2"><i class="fas fa-chart-line"></i> 7-day avg risk trend</h3>
+                        <canvas id="riskTrendChart" height="180" style="max-height: 220px" class="bg-white rounded-xl p-2 shadow-sm"></canvas>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-3 text-center">🔒 Anonymized aggregates only · No individual data visible.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ---------- GLOBALS ----------
+        let currentUserCode = null;
+        let riskChartInstance = null;
+        // In-memory dataset: store each check-in { userCode, timestamp, riskScore, answersSum, dateStr }
+        let allCheckins = [];    // will load from localStorage
+        
+        // Mock team mapping for demo: we assign random team based on user hash to illustrate heatmap dynamics
+        // For real product: teams would be passed; we simulate to show risk aggregation
+        const TEAMS = ['Engineering', 'Sales', 'Product', 'Operations'];
+        
+        function loadDataFromStorage() {
+            const stored = localStorage.getItem('mindsync_checkins');
+            if(stored) {
+                allCheckins = JSON.parse(stored);
+            } else {
+                // generate some mock demo data to make dashboard interesting
+                const mockDates = [];
+                const today = new Date();
+                for(let i=6; i>=0; i--) {
+                    let d = new Date();
+                    d.setDate(today.getDate() - i);
+                    mockDates.push(d.toISOString().split('T')[0]);
+                }
+                const mockRisks = [42, 39, 55, 61, 58, 67, 70];
+                for(let i=0; i<7; i++) {
+                    let fakeCode = "DEMO-" + Math.floor(Math.random()*900+100);
+                    allCheckins.push({ userCode: fakeCode, timestamp: mockDates[i] + "T12:00:00.000Z", riskScore: mockRisks[i], answersSum: mockRisks[i]/6.25, dateStr: mockDates[i] });
+                }
+                // extra for team diversity
+                allCheckins.push({ userCode: "ENG1", timestamp: new Date().toISOString(), riskScore: 78, answersSum: 12.5, dateStr: new Date().toISOString().split('T')[0] });
+                allCheckins.push({ userCode: "SALES2", timestamp: new Date().toISOString(), riskScore: 44, answersSum: 7, dateStr: new Date().toISOString().split('T')[0] });
+                allCheckins.push({ userCode: "PROD3", timestamp: new Date().toISOString(), riskScore: 62, answersSum: 10, dateStr: new Date().toISOString().split('T')[0] });
+                allCheckins.push({ userCode: "OPS4", timestamp: new Date().toISOString(), riskScore: 30, answersSum: 4.8, dateStr: new Date().toISOString().split('T')[0] });
+                localStorage.setItem('mindsync_checkins', JSON.stringify(allCheckins));
+            }
+        }
+        
+        function saveCheckins() {
+            localStorage.setItem('mindsync_checkins', JSON.stringify(allCheckins));
+        }
+        
+        function generateUniqueCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';
+            let code = '';
+            for(let i=0; i<6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+            return `MS-${code}`;
+        }
+        
+        // compute risk based on sum of answers (0-12) → 0-100%
+        function computeRiskFromSum(sum) {
+            return Math.min(100, Math.round(sum * 6.25));
+        }
+        
+        function renderCheckinResult(riskScore, userCode, previousRisk=null) {
+            const container = document.getElementById('checkinResult');
+            let riskColor = riskScore >= 70 ? 'text-red-600' : (riskScore >= 45 ? 'text-amber-600' : 'text-teal-600');
+            let trendHtml = '';
+            if(previousRisk !== null) {
+                let diff = riskScore - previousRisk;
+                let trendIcon = diff > 0 ? '<i class="fas fa-arrow-up text-red-500"></i>' : (diff < 0 ? '<i class="fas fa-arrow-down text-green-500"></i>' : '<i class="fas fa-minus text-slate-400"></i>');
+                trendHtml = `<div class="mt-4 bg-slate-50 p-3 rounded-xl text-sm">📈 Trend vs last check-in: ${trendIcon} ${Math.abs(diff)} points ${diff > 0 ? 'increase' : (diff < 0 ? 'decrease' : 'stable')}</div>`;
+            }
+            container.innerHTML = `
+                <div class="bg-gradient-to-r from-teal-50 to-purple-50 rounded-2xl p-5 border border-teal-100">
+                    <div class="flex justify-between items-center flex-wrap gap-2">
+                        <div><i class="fas fa-id-card text-teal-600"></i> <span class="font-mono font-bold text-lg">${userCode}</span></div>
+                        <div class="risk-badge px-4 py-1.5"><span class="font-bold ${riskColor}">🔥 Burnout Risk: ${riskScore}%</span></div>
+                    </div>
+                    <p class="mt-3 text-slate-600">${riskScore >= 70 ? '⚠️ High risk — consider support resources. Try our AI companion or speak to a counselor.' : (riskScore >= 45 ? '🟡 Moderate risk — micro-breaks and grounding techniques can help.' : '✅ Low risk — keep practicing healthy habits.')}</p>
+                    <button id="newCheckinBtn" class="mt-4 text-teal-600 text-sm underline">+ New check-in</button>
+                </div>
+                ${trendHtml}
+            `;
+            container.classList.remove('hidden');
+            document.getElementById('newCheckinBtn')?.addEventListener('click', () => {
+                document.getElementById('checkinFormContainer').classList.remove('hidden');
+                container.classList.add('hidden');
+                document.getElementById('trendInfo').classList.add('hidden');
+                // reset selects to 0
+                document.getElementById('q1').value = '0';
+                document.getElementById('q2').value = '0';
+                document.getElementById('q3').value = '0';
+                document.getElementById('q4').value = '0';
+            });
+            // store current user code
+            currentUserCode = userCode;
+            // show trend info button for returning
+            const trendDiv = document.getElementById('trendInfo');
+            trendDiv.innerHTML = `<i class="fas fa-chart-simple"></i> Your code: <span class="font-mono font-bold">${userCode}</span> — use same code next time to see trend.`;
+            trendDiv.classList.remove('hidden');
+        }
+        
+        function submitCheckin() {
+            const q1 = parseInt(document.getElementById('q1').value);
+            const q2 = parseInt(document.getElementById('q2').value);
+            const q3 = parseInt(document.getElementById('q3').value);
+            const q4 = parseInt(document.getElementById('q4').value);
+            const sum = q1+q2+q3+q4;
+            const risk = computeRiskFromSum(sum);
+            let userCode = currentUserCode;
+            if(!userCode) {
+                userCode = generateUniqueCode();
+                currentUserCode = userCode;
+            }
+            const now = new Date();
+            const dateStr = now.toISOString().split('T')[0];
+            // find previous checkins for same user
+            const prevCheckins = allCheckins.filter(c => c.userCode === userCode).sort((a,b)=> new Date(b.timestamp) - new Date(a.timestamp));
+            const previousRisk = prevCheckins.length ? prevCheckins[0].riskScore : null;
+            
+            // add new record
+            allCheckins.push({
+                userCode: userCode,
+                timestamp: now.toISOString(),
+                riskScore: risk,
+                answersSum: sum,
+                dateStr: dateStr
+            });
+            saveCheckins();
+            // hide form container
+            document.getElementById('checkinFormContainer').classList.add('hidden');
+            renderCheckinResult(risk, userCode, previousRisk);
+            // update dashboard data sets if admin logged in and visible
+            refreshDashboardIfVisible();
+        }
+        
+        // ----- CHAT (Smart coping library no API key yet but ready for Claude)
+        function getCopingResponse(userMessage) {
+            const lowerMsg = userMessage.toLowerCase();
+            if (lowerMsg.includes('overwhelm') || lowerMsg.includes('stressed')) {
+                return "✨ Try the 5-4-3-2-1 grounding technique: Name 5 things you see, 4 you can touch, 3 you hear, 2 you smell, 1 you taste. This calms your nervous system in minutes.";
+            } else if (lowerMsg.includes('tired') || lowerMsg.includes('exhausted')) {
+                return "😴 Your energy matters. Take a 90-second ‘micro-break’ — stretch, hydrate, step away from screen. Short, frequent breaks recharge focus.";
+            } else if (lowerMsg.includes('focus') || lowerMsg.includes('concentrate')) {
+                return "🧠 Try the Pomodoro method: 25 min work, 5 min break. Set a timer and eliminate distractions just for that block. You'll build momentum.";
+            } else if (lowerMsg.includes('sad') || lowerMsg.includes('down')) {
+                return "💙 It's okay to feel low. Acknowledge it. Write down one small win from today. If feelings persist, consider talking to a counselor — we can help refer you.";
+            } else if (lowerMsg.includes('anxious')) {
+                return "🌿 Deep breathing: Inhale 4 sec, hold 4 sec, exhale 6 sec. Repeat 5 times. Your heart rate will slow. You are safe in this moment.";
+            } else {
+                return "🌸 Thanks for sharing. Regular check-ins and simple habits (sleep, walking, boundaries) protect against burnout. Want a quick coping tool or guided breathing?";
+            }
+        }
+        
+        function addChatMessage(sender, text) {
+            const container = document.getElementById('chatMessages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = sender === 'user' ? 'flex justify-end' : 'flex justify-start';
+            msgDiv.innerHTML = `<div class="${sender === 'user' ? 'chat-bubble-user' : 'chat-bubble-bot'} max-w-[80%] px-4 py-2 shadow-sm">${text}</div>`;
+            container.appendChild(msgDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const msg = input.value.trim();
+            if(!msg) return;
+            addChatMessage('user', msg);
+            const botReply = getCopingResponse(msg);
+            setTimeout(() => addChatMessage('bot', botReply), 300);
+            input.value = '';
+        }
+        
+        // ---------------- DASHBOARD: compute aggregates from allCheckins  ----------------
+        function computeTeamRiskMapping() {
+            // we simulate team mapping based on userCode hash (deterministic) for realistic prototype
+            let teamRiskSums = { Engineering: { total:0, count:0 }, Sales: { total:0, count:0 }, Product: { total:0, count:0 }, Operations: { total:0, count:0 } };
+            allCheckins.forEach(record => {
+                let hash = 0;
+                for(let i=0; i<record.userCode.length; i++) hash += record.userCode.charCodeAt(i);
+                const teamIndex = hash % TEAMS.length;
+                const team = TEAMS[teamIndex];
+                if(teamRiskSums[team]) {
+                    teamRiskSums[team].total += record.riskScore;
+                    teamRiskSums[team].count += 1;
+                } else {
+                    teamRiskSums[team] = { total: record.riskScore, count:1 };
+                }
+            });
+            let avgRisks = {};
+            for(let t of TEAMS) {
+                let avg = teamRiskSums[t].count ? Math.round(teamRiskSums[t].total / teamRiskSums[t].count) : (t==='Engineering'? 72: t==='Sales'?45: t==='Product'?58:33);
+                avgRisks[t] = avg;
+            }
+            return avgRisks;
+        }
+        
+        function updateDashboardUI() {
+            const risks = computeTeamRiskMapping();
+            document.getElementById('engRisk').innerText = risks.Engineering + '%';
+            document.getElementById('salesRisk').innerText = risks.Sales + '%';
+            document.getElementById('prodRisk').innerText = risks.Product + '%';
+            document.getElementById('opsRisk').innerText = risks.Operations + '%';
+            document.getElementById('engBar').style.width = risks.Engineering + '%';
+            document.getElementById('salesBar').style.width = risks.Sales + '%';
+            document.getElementById('prodBar').style.width = risks.Product + '%';
+            document.getElementById('opsBar').style.width = risks.Operations + '%';
+            const highRiskCount = Object.values(risks).filter(r => r > 65).length;
+            document.getElementById('highRiskTeamsStat').innerHTML = highRiskCount;
+            const totalCheckins = allCheckins.length;
+            document.getElementById('totalCheckinsStat').innerText = totalCheckins;
+            const todayDate = new Date().toISOString().split('T')[0];
+            const todayCount = allCheckins.filter(c => c.dateStr === todayDate).length;
+            document.getElementById('todaySubmissions').innerText = todayCount;
+            
+            // trend chart: last 7 days average risk
+            const last7Days = [];
+            for(let i=6; i>=0; i--) {
+                let d = new Date();
+                d.setDate(d.getDate() - i);
+                last7Days.push(d.toISOString().split('T')[0]);
+            }
+            const dailyAvg = last7Days.map(date => {
+                const dayRecords = allCheckins.filter(c => c.dateStr === date);
+                if(dayRecords.length === 0) return null;
+                const avg = dayRecords.reduce((s,rec)=> s+rec.riskScore,0)/dayRecords.length;
+                return Math.round(avg);
+            });
+            const labels = last7Days.map(d => d.slice(5));
+            const chartData = dailyAvg.map(v => v !== null ? v : undefined);
+            if(riskChartInstance) riskChartInstance.destroy();
+            const ctx = document.getElementById('riskTrendChart').getContext('2d');
+            riskChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: { labels: labels, datasets: [{ label: 'Avg burnout risk (%)', data: chartData, borderColor: '#0d9488', backgroundColor: 'rgba(13,148,136,0.1)', tension: 0.3, fill: true, pointBackgroundColor: '#7c3aed' }] },
+                options: { responsive: true, maintainAspectRatio: true }
+            });
+        }
+        
+        function refreshDashboardIfVisible() {
+            const adminContent = document.getElementById('adminContent');
+            if(adminContent && adminContent.classList.contains('hidden')) return;
+            updateDashboardUI();
+        }
+        
+        // admin authentication
+        document.getElementById('unlockAdminBtn')?.addEventListener('click', () => {
+            const pwd = document.getElementById('adminPassword').value;
+            if(pwd === 'admin123') {
+                document.getElementById('adminGate').classList.add('hidden');
+                document.getElementById('adminContent').classList.remove('hidden');
+                updateDashboardUI();
+            } else {
+                alert('Wrong password. Use: admin123');
+            }
+        });
+        
+        // TABS logic
+        const checkinSec = document.getElementById('checkinSection');
+        const chatSec = document.getElementById('chatSection');
+        const adminSec = document.getElementById('adminSection');
+        const tabCheckin = document.getElementById('tabCheckinBtn');
+        const tabChat = document.getElementById('tabChatBtn');
+        const tabAdmin = document.getElementById('tabAdminBtn');
+        
+        function setActiveTab(active) {
+            [checkinSec, chatSec, adminSec].forEach(sec => sec.classList.add('hidden'));
+            if(active === 'checkin') checkinSec.classList.remove('hidden');
+            if(active === 'chat') chatSec.classList.remove('hidden');
+            if(active === 'admin') adminSec.classList.remove('hidden');
+            const btns = [tabCheckin, tabChat, tabAdmin];
+            btns.forEach(btn=> btn.classList.remove('tab-active','bg-gradient-to-r','from-teal-600','to-purple-700','text-white'));
+            btns.forEach(btn=> btn.classList.add('tab-inactive'));
+            if(active === 'checkin') { tabCheckin.classList.remove('tab-inactive'); tabCheckin.classList.add('tab-active','bg-gradient-to-r','from-teal-600','to-purple-700','text-white'); }
+            if(active === 'chat') { tabChat.classList.remove('tab-inactive'); tabChat.classList.add('tab-active','bg-gradient-to-r','from-teal-600','to-purple-700','text-white'); }
+            if(active === 'admin') { tabAdmin.classList.remove('tab-inactive'); tabAdmin.classList.add('tab-active','bg-gradient-to-r','from-teal-600','to-purple-700','text-white'); }
+            if(active === 'admin' && document.getElementById('adminContent').classList.contains('hidden') === false) updateDashboardUI();
+        }
+        
+        tabCheckin.onclick = () => setActiveTab('checkin');
+        tabChat.onclick = () => setActiveTab('chat');
+        tabAdmin.onclick = () => setActiveTab('admin');
+        
+        // event listeners
+        document.getElementById('submitCheckinBtn')?.addEventListener('click', submitCheckin);
+        document.getElementById('sendChatBtn')?.addEventListener('click', sendChatMessage);
+        document.getElementById('chatInput')?.addEventListener('keypress', (e) => { if(e.key === 'Enter') sendChatMessage(); });
+        
+        // init
+        loadDataFromStorage();
+        setActiveTab('checkin');
+        // prefill random user code scenario but keep consistent possibility
+        const existingDemo = allCheckins.find(c => c.userCode && c.userCode.startsWith('MS'));
+        if(existingDemo) currentUserCode = existingDemo.userCode;
+        
+        // default chat welcome
+        addChatMessage('bot', "👋 Hi, I'm your AI wellness companion. How are you feeling today? Share anything — stress, focus, or just need a break idea.");
+    </script>
+</body>
+</html>

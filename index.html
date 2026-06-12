@@ -3,545 +3,483 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>MindSync AI | Workplace Wellness Prototype</title>
-    <!-- Tailwind CSS + Font Awesome + Chart.js -->
+    <title>MindSync AI Pro | Complete Enterprise Wellness Platform</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
-        /* custom smooth transitions and card styling */
-        body {
-            background: linear-gradient(135deg, #f0f9ff 0%, #e9dff9 100%);
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-        }
-        .card-glass {
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(2px);
-            border-radius: 2rem;
-            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1);
-            transition: transform 0.2s ease;
-        }
-        .tab-active {
-            background: linear-gradient(110deg, #0d9488, #7c3aed);
-            color: white;
-            box-shadow: 0 8px 20px -8px rgba(13, 148, 136, 0.4);
-        }
-        .tab-inactive {
-            background: white;
-            color: #334155;
-            border: 1px solid #cbd5e1;
-        }
-        .tab-inactive:hover {
-            background: #f8fafc;
-            border-color: #0d9488;
-        }
-        .risk-badge {
-            background: linear-gradient(115deg, #ccfbf1, #e9d5ff);
-            border-radius: 80px;
-        }
-        button, .tab-btn {
-            transition: all 0.2s ease;
-        }
-        .chat-bubble-user {
-            background: #0d9488;
-            color: white;
-            border-radius: 1.5rem 1.5rem 0.5rem 1.5rem;
-        }
-        .chat-bubble-bot {
-            background: #f1f5f9;
-            color: #1e293b;
-            border-radius: 1.5rem 1.5rem 1.5rem 0.5rem;
-            border-left: 4px solid #7c3aed;
-        }
-        .scrollbar-hide::-webkit-scrollbar {
-            display: none;
-        }
-        input:focus, textarea:focus, select:focus {
-            outline: none;
-            ring: 2px solid #0d9488;
-        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap');
+        * { font-family: 'Inter', sans-serif; }
+        body { background: linear-gradient(135deg, #f4f6fb 0%, #e8eef9 100%); }
+        .glass-card { background: rgba(255,255,255,0.96); backdrop-filter: blur(10px); border-radius: 2rem; box-shadow: 0 20px 40px -12px rgba(0,0,0,0.12); transition: all 0.3s ease; }
+        .tab-active { background: linear-gradient(135deg, #0f766e 0%, #6d28d9 100%); color: white; box-shadow: 0 8px 20px -6px rgba(13,118,110,0.4); }
+        .tab-inactive { background: white; color: #475569; border: 1px solid #e2e8f0; }
+        .tab-inactive:hover { background: #f8fafc; border-color: #0f766e; transform: translateY(-1px); }
+        .pricing-card { transition: all 0.3s ease; cursor: pointer; }
+        .pricing-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px -12px rgba(0,0,0,0.2); }
+        .pricing-popular { border: 2px solid #0f766e; position: relative; overflow: hidden; }
+        .pricing-popular::before { content: "🔥 MOST POPULAR"; position: absolute; top: 12px; right: -30px; background: #0f766e; color: white; padding: 4px 30px; font-size: 10px; font-weight: bold; transform: rotate(45deg); }
+        .game-card { transition: all 0.2s ease; cursor: pointer; }
+        .game-card:hover { transform: scale(1.05); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.2); }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .slide-in { animation: slideIn 0.4s ease-out; }
+        .gradient-text { background: linear-gradient(135deg, #0f766e, #7c3aed); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #0f766e; border-radius: 10px; }
+        .upgrade-banner { background: linear-gradient(135deg, #fef3c7, #fed7aa); border-left: 4px solid #f59e0b; }
+        .confetti-particle { position: fixed; pointer-events: none; z-index: 9999; font-size: 20px; animation: confettiFall 1s ease-out forwards; }
+        @keyframes confettiFall { 0% { transform: translateY(-20px) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+        .feature-unlocked { animation: unlockPulse 0.5s ease-out; }
+        @keyframes unlockPulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); box-shadow: 0 0 20px rgba(13,118,110,0.5); } 100% { transform: scale(1); } }
     </style>
 </head>
-<body class="antialiased">
+<body>
 
-    <div class="max-w-6xl mx-auto px-4 py-6 md:py-10">
-        <!-- header -->
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-3">
+    <div class="max-w-7xl mx-auto px-4 py-6 md:py-8">
+        <!-- Header with Subscription Badge -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
             <div class="flex items-center gap-3">
-                <div class="bg-gradient-to-br from-teal-600 to-purple-700 w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg">
-                    <i class="fas fa-brain text-white text-2xl"></i>
+                <div class="bg-gradient-to-br from-teal-600 to-purple-700 w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg">
+                    <i class="fas fa-brain text-white text-3xl"></i>
                 </div>
                 <div>
-                    <h1 class="text-3xl font-bold bg-gradient-to-r from-teal-700 to-purple-800 bg-clip-text text-transparent">MindSync AI</h1>
-                    <p class="text-slate-500 text-sm">predict burnout · protect people</p>
+                    <h1 class="text-4xl font-bold gradient-text">MindSync AI <span id="proBadge" class="text-sm bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1 rounded-full ml-2 hidden">PRO</span></h1>
+                    <p class="text-slate-500 text-sm"><i class="fas fa-chart-line text-teal-500"></i> Predict Burnout · Protect People · AI-Powered Wellness</p>
                 </div>
             </div>
-            <div class="text-xs text-slate-400 bg-white/60 px-4 py-1.5 rounded-full shadow-sm">
-                <i class="fas fa-shield-alt text-teal-600 mr-1"></i> anonymous · privacy-first
+            <div id="subscriptionBadge" class="bg-gradient-to-r from-amber-50 to-orange-50 px-5 py-2.5 rounded-full text-sm font-semibold border border-amber-200 cursor-pointer shadow-md hover:shadow-lg transition" onclick="showPricing()">
+                <i class="fas fa-crown text-amber-600 mr-2"></i>
+                <span id="currentTierDisplay">Free Trial</span>
+                <i class="fas fa-chevron-down text-xs ml-2"></i>
             </div>
         </div>
 
-        <!-- TABS -->
-        <div class="flex flex-wrap gap-3 mb-8 border-b border-white/40 pb-2">
-            <button id="tabCheckinBtn" class="tab-btn px-6 py-2.5 rounded-full font-semibold flex items-center gap-2 transition tab-active shadow-md">
-                <i class="fas fa-clipboard-list"></i> Anonymous Check-in
-            </button>
-            <button id="tabChatBtn" class="tab-btn px-6 py-2.5 rounded-full font-semibold flex items-center gap-2 tab-inactive">
-                <i class="fas fa-robot"></i> AI Wellness Chat
-            </button>
-            <button id="tabAdminBtn" class="tab-btn px-6 py-2.5 rounded-full font-semibold flex items-center gap-2 tab-inactive">
-                <i class="fas fa-chart-line"></i> HR Dashboard
-            </button>
+        <!-- Upgrade Banner -->
+        <div id="upgradeBanner" class="upgrade-banner rounded-xl p-3 mb-4 flex justify-between items-center">
+            <div class="flex items-center gap-2"><i class="fas fa-lock text-amber-600"></i><span class="text-sm font-medium">🔓 Click "Upgrade to Pro" to unlock Activity Tracking, Games & AI Chat!</span></div>
+            <button onclick="upgradeToPro()" class="bg-gradient-to-r from-teal-600 to-purple-600 text-white px-5 py-1.5 rounded-lg text-sm font-semibold hover:shadow-lg transition">🚀 Upgrade to Pro →</button>
         </div>
 
-        <!-- ================= SECTION 1: CHECK-IN ================= -->
-        <div id="checkinSection" class="section-card transition-all duration-300">
-            <div class="card-glass p-6 md:p-8">
-                <div class="flex items-center gap-3 mb-5">
-                    <i class="fas fa-user-secret text-teal-600 text-2xl"></i>
-                    <h2 class="text-2xl font-bold text-slate-800">Anonymous wellbeing check-in</h2>
-                </div>
-                <p class="text-slate-500 mb-6">4 quick questions · totally anonymous · helps track burnout signals</p>
+        <!-- Tabs -->
+        <div class="flex flex-wrap gap-3 mb-8 border-b border-white/30 pb-3">
+            <button id="tabCheckinBtn" class="tab-btn px-7 py-3 rounded-xl font-semibold flex items-center gap-2 tab-active shadow-md"><i class="fas fa-clipboard-list text-lg"></i> Wellness Check-in</button>
+            <button id="tabActivityBtn" class="tab-btn px-7 py-3 rounded-xl font-semibold flex items-center gap-2 tab-inactive"><i class="fas fa-chart-line text-lg"></i> Work Hours & Activity</button>
+            <button id="tabGamesBtn" class="tab-btn px-7 py-3 rounded-xl font-semibold flex items-center gap-2 tab-inactive"><i class="fas fa-gamepad text-lg"></i> Fun Friday Games 🎮</button>
+            <button id="tabChatBtn" class="tab-btn px-7 py-3 rounded-xl font-semibold flex items-center gap-2 tab-inactive"><i class="fas fa-comment-dots text-lg"></i> AI Chat</button>
+            <button id="tabAdminBtn" class="tab-btn px-7 py-3 rounded-xl font-semibold flex items-center gap-2 tab-inactive"><i class="fas fa-chart-pie text-lg"></i> HR Analytics</button>
+        </div>
 
+        <!-- SECTION 1: CHECK-IN -->
+        <div id="checkinSection" class="slide-in">
+            <div class="glass-card p-6 md:p-8">
+                <h2 class="text-2xl font-bold text-slate-800 mb-2"><i class="fas fa-heartbeat text-teal-600"></i> Comprehensive Burnout Assessment</h2>
+                <p class="text-slate-500 mb-6">12 evidence-based questions · 2 minutes · Anonymous</p>
+                
                 <div id="checkinFormContainer">
-                    <div class="space-y-6">
-                        <!-- dynamic questions -->
-                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-100">
-                            <div class="flex justify-between items-center mb-2">
-                                <span class="font-medium text-slate-700">1. Over the past week, how often have you felt tired or drained?</span>
-                                <span class="text-xs text-teal-600 bg-teal-50 px-2 py-0.5 rounded-full">energy</span>
-                            </div>
-                            <div class="flex gap-2 sm:gap-4 mt-3">
-                                <select id="q1" class="w-full bg-white border border-slate-300 rounded-xl p-3 focus:ring-2 focus:ring-teal-400">
-                                    <option value="0">0 - Never</option>
-                                    <option value="1">1 - Rarely</option>
-                                    <option value="2">2 - Sometimes</option>
-                                    <option value="3">3 - Often</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-100">
-                            <div class="flex justify-between items-center mb-2">
-                                <span class="font-medium text-slate-700">2. Felt negative or cynical about your job?</span>
-                                <span class="text-xs text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">mood</span>
-                            </div>
-                            <select id="q2" class="w-full bg-white border border-slate-300 rounded-xl p-3">
-                                <option value="0">0 - Never</option>
-                                <option value="1">1 - Rarely</option>
-                                <option value="2">2 - Sometimes</option>
-                                <option value="3">3 - Often</option>
-                            </select>
-                        </div>
-                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-100">
-                            <div class="flex justify-between items-center mb-2">
-                                <span class="font-medium text-slate-700">3. Difficulty focusing on work tasks?</span>
-                                <span class="text-xs text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">focus</span>
-                            </div>
-                            <select id="q3" class="w-full bg-white border border-slate-300 rounded-xl p-3">
-                                <option value="0">0 - Never</option>
-                                <option value="1">1 - Rarely</option>
-                                <option value="2">2 - Sometimes</option>
-                                <option value="3">3 - Often</option>
-                            </select>
-                        </div>
-                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-100">
-                            <div class="flex justify-between items-center mb-2">
-                                <span class="font-medium text-slate-700">4. Slept less than 6 hours on average?</span>
-                                <span class="text-xs text-teal-600 bg-teal-50 px-2 py-0.5 rounded-full">sleep</span>
-                            </div>
-                            <select id="q4" class="w-full bg-white border border-slate-300 rounded-xl p-3">
-                                <option value="0">0 - Never</option>
-                                <option value="1">1 - Rarely</option>
-                                <option value="2">2 - Sometimes</option>
-                                <option value="3">3 - Often</option>
-                            </select>
-                        </div>
-                        <button id="submitCheckinBtn" class="w-full bg-gradient-to-r from-teal-600 to-purple-700 hover:from-teal-700 hover:to-purple-800 text-white font-bold py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2"><i class="fas fa-check-circle"></i> Submit & get risk score</button>
+                    <div class="grid md:grid-cols-2 gap-4 max-h-[500px] overflow-y-auto pr-2 custom-scroll mb-6">
+                        <div class="bg-slate-50 rounded-xl p-4"><div class="font-semibold mb-2">1. Emotionally drained by work?</div><select id="q1" class="w-full p-2 border rounded-lg"><option value="0">0 - Never</option><option value="1">1 - Rarely</option><option value="2">2 - Sometimes</option><option value="3">3 - Often</option><option value="4">4 - Always</option></select></div>
+                        <div class="bg-slate-50 rounded-xl p-4"><div class="font-semibold mb-2">2. Cynical about your job?</div><select id="q2" class="w-full p-2 border rounded-lg"><option value="0">0 - Never</option><option value="1">1 - Rarely</option><option value="2">2 - Sometimes</option><option value="3">3 - Often</option><option value="4">4 - Always</option></select></div>
+                        <div class="bg-slate-50 rounded-xl p-4"><div class="font-semibold mb-2">3. Feel unaccomplished?</div><select id="q3" class="w-full p-2 border rounded-lg"><option value="0">0 - Never</option><option value="1">1 - Rarely</option><option value="2">2 - Sometimes</option><option value="3">3 - Often</option><option value="4">4 - Always</option></select></div>
+                        <div class="bg-slate-50 rounded-xl p-4"><div class="font-semibold mb-2">4. Overwhelmed by workload?</div><select id="q4" class="w-full p-2 border rounded-lg"><option value="0">0 - Never</option><option value="1">1 - Rarely</option><option value="2">2 - Sometimes</option><option value="3">3 - Often</option><option value="4">4 - Always</option></select></div>
+                        <div class="bg-slate-50 rounded-xl p-4"><div class="font-semibold mb-2">5. Work interferes with personal life?</div><select id="q5" class="w-full p-2 border rounded-lg"><option value="0">0 - Never</option><option value="1">1 - Rarely</option><option value="2">2 - Sometimes</option><option value="3">3 - Often</option><option value="4">4 - Always</option></select></div>
+                        <div class="bg-slate-50 rounded-xl p-4"><div class="font-semibold mb-2">6. Poor sleep quality?</div><select id="q6" class="w-full p-2 border rounded-lg"><option value="0">0 - Excellent</option><option value="1">1 - Good</option><option value="2">2 - Fair</option><option value="3">3 - Poor</option><option value="4">4 - Very poor</option></select></div>
+                        <div class="bg-slate-50 rounded-xl p-4"><div class="font-semibold mb-2">7. Physical symptoms (headaches, fatigue)?</div><select id="q7" class="w-full p-2 border rounded-lg"><option value="0">0 - Never</option><option value="1">1 - Rarely</option><option value="2">2 - Sometimes</option><option value="3">3 - Often</option><option value="4">4 - Daily</option></select></div>
+                        <div class="bg-slate-50 rounded-xl p-4"><div class="font-semibold mb-2">8. Feel supported by colleagues?</div><select id="q8" class="w-full p-2 border rounded-lg"><option value="0">0 - Fully</option><option value="1">1 - Mostly</option><option value="2">2 - Somewhat</option><option value="3">3 - Rarely</option><option value="4">4 - Not at all</option></select></div>
+                        <div class="bg-slate-50 rounded-xl p-4"><div class="font-semibold mb-2">9. Control over your work?</div><select id="q9" class="w-full p-2 border rounded-lg"><option value="0">0 - Complete</option><option value="1">1 - Significant</option><option value="2">2 - Moderate</option><option value="3">3 - Limited</option><option value="4">4 - No control</option></select></div>
+                        <div class="bg-slate-50 rounded-xl p-4"><div class="font-semibold mb-2">10. Recognized for efforts?</div><select id="q10" class="w-full p-2 border rounded-lg"><option value="0">0 - Always</option><option value="1">1 - Often</option><option value="2">2 - Sometimes</option><option value="3">3 - Rarely</option><option value="4">4 - Never</option></select></div>
+                        <div class="bg-slate-50 rounded-xl p-4"><div class="font-semibold mb-2">11. Find work meaningful?</div><select id="q11" class="w-full p-2 border rounded-lg"><option value="0">0 - Absolutely</option><option value="1">1 - Mostly</option><option value="2">2 - Sometimes</option><option value="3">3 - Rarely</option><option value="4">4 - Not at all</option></select></div>
+                        <div class="bg-slate-50 rounded-xl p-4"><div class="font-semibold mb-2">12. Considered leaving your job?</div><select id="q12" class="w-full p-2 border rounded-lg"><option value="0">0 - Never</option><option value="1">1 - Rarely</option><option value="2">2 - Sometimes</option><option value="3">3 - Often</option><option value="4">4 - Daily</option></select></div>
                     </div>
+                    <button id="submitCheckinBtn" class="w-full bg-gradient-to-r from-teal-600 to-purple-700 text-white py-3 rounded-xl font-bold hover:opacity-90 transition"><i class="fas fa-chart-line"></i> Submit Assessment</button>
                 </div>
-
-                <!-- result area after submission -->
-                <div id="checkinResult" class="mt-8 hidden transition-all"></div>
-                <!-- user trend display for returning user -->
-                <div id="trendInfo" class="mt-5 text-sm text-slate-500 border-t pt-4 hidden"></div>
+                <div id="checkinResult" class="mt-6 hidden"></div>
             </div>
         </div>
 
-        <!-- ================= SECTION 2: AI CHAT ================= -->
-        <div id="chatSection" class="section-card hidden transition-all duration-300">
-            <div class="card-glass p-6 md:p-8">
-                <div class="flex items-center gap-3 mb-2">
-                    <i class="fas fa-comments text-purple-600 text-2xl"></i>
-                    <h2 class="text-2xl font-bold text-slate-800">AI Wellness Companion <span class="text-sm font-normal text-teal-600">24/7</span></h2>
+        <!-- SECTION 2: WORK HOURS -->
+        <div id="activitySection" class="hidden slide-in">
+            <div class="glass-card p-6 md:p-8">
+                <div class="flex justify-between items-start mb-4">
+                    <div><h2 class="text-2xl font-bold text-slate-800"><i class="fas fa-clock text-teal-600"></i> Work Hours Tracking</h2><p class="text-slate-500">Monitor burnout risk from overwork</p></div>
+                    <div id="proBadgeActivity" class="bg-gradient-to-r from-amber-400 to-orange-500 text-white px-3 py-1 rounded-full text-xs font-bold">PRO FEATURE</div>
                 </div>
-                <p class="text-slate-500 text-sm mb-6">Private & supportive — get coping strategies, micro-interventions, and wellness tips.</p>
-                
-                <!-- Chat container -->
-                <div id="chatMessages" class="h-80 overflow-y-auto bg-slate-50 rounded-2xl p-4 flex flex-col gap-3 mb-4 border border-slate-200 scrollbar-hide shadow-inner"></div>
-                <div class="flex gap-3">
-                    <input type="text" id="chatInput" placeholder="How are you feeling? e.g., 'feeling overwhelmed' or 'anxious about work'" class="flex-1 bg-white border border-slate-300 rounded-xl p-3 focus:ring-2 focus:ring-purple-400">
-                    <button id="sendChatBtn" class="bg-purple-700 hover:bg-purple-800 text-white px-5 rounded-xl shadow transition flex items-center gap-2"><i class="fas fa-paper-plane"></i> Send</button>
+                <div id="activityContent">
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-5 mb-6">
+                        <h3 class="font-bold text-lg mb-3"><i class="fas fa-calendar-alt text-blue-600"></i> Log Today's Work Hours</h3>
+                        <div class="grid md:grid-cols-3 gap-4">
+                            <div><label class="block text-sm font-medium mb-1">Start Time</label><input type="time" id="startTime" class="w-full p-2 border rounded-lg" value="09:00"></div>
+                            <div><label class="block text-sm font-medium mb-1">End Time</label><input type="time" id="endTime" class="w-full p-2 border rounded-lg" value="18:00"></div>
+                            <div><label class="block text-sm font-medium mb-1">Break (mins)</label><input type="number" id="breakMins" class="w-full p-2 border rounded-lg" value="60" min="0"></div>
+                        </div>
+                        <button id="logHoursBtn" class="mt-4 bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition"><i class="fas fa-save"></i> Log Working Hours</button>
+                    </div>
+                    <div class="grid md:grid-cols-4 gap-4 mb-6">
+                        <div class="bg-teal-50 rounded-xl p-4 text-center"><i class="fas fa-chart-line text-teal-600 text-2xl"></i><div class="text-2xl font-bold" id="avgHoursThisWeek">0</div><div class="text-sm">Avg Hours/Week</div></div>
+                        <div class="bg-orange-50 rounded-xl p-4 text-center"><i class="fas fa-exclamation-triangle text-orange-600 text-2xl"></i><div class="text-2xl font-bold" id="overtimeDays">0</div><div class="text-sm">Overtime Days (>9h)</div></div>
+                        <div class="bg-purple-50 rounded-xl p-4 text-center"><i class="fas fa-moon text-purple-600 text-2xl"></i><div class="text-2xl font-bold" id="shortSleepDays">0</div><div class="text-sm">Sleep-Deprived Days</div></div>
+                        <div class="bg-green-50 rounded-xl p-4 text-center"><i class="fas fa-trophy text-green-600 text-2xl"></i><div class="text-2xl font-bold" id="burnoutRiskScore">0%</div><div class="text-sm">Burnout Risk</div></div>
+                    </div>
+                    <canvas id="hoursChart" height="150"></canvas>
                 </div>
-                <p class="text-xs text-slate-400 mt-3 flex items-center gap-1"><i class="fas fa-lock"></i> AI responses are anonymous & not stored personally. For demo, AI uses smart coping library (Claude-ready later).</p>
             </div>
         </div>
 
-        <!-- ================= SECTION 3: HR DASHBOARD ================= -->
-        <div id="adminSection" class="section-card hidden transition-all duration-300">
-            <div class="card-glass p-6 md:p-8">
-                <div class="flex flex-wrap justify-between items-center mb-5">
-                    <div class="flex items-center gap-2">
-                        <i class="fas fa-chart-simple text-teal-600 text-2xl"></i>
-                        <h2 class="text-2xl font-bold text-slate-800">HR Wellness Dashboard</h2>
-                    </div>
-                    <div class="bg-slate-100 rounded-full px-3 py-1 text-xs font-mono text-slate-600"><i class="fas fa-key"></i> protected access</div>
+        <!-- SECTION 3: GAMES -->
+        <div id="gamesSection" class="hidden slide-in">
+            <div class="glass-card p-6 md:p-8">
+                <div class="flex justify-between items-start mb-4">
+                    <div><h2 class="text-2xl font-bold text-slate-800"><i class="fas fa-gamepad text-purple-600"></i> Fun Friday Gaming Session</h2><p class="text-slate-500">Weekly team bonding · Reduce stress</p></div>
+                    <div id="proBadgeGames" class="bg-gradient-to-r from-amber-400 to-orange-500 text-white px-3 py-1 rounded-full text-xs font-bold">PRO FEATURE</div>
                 </div>
-                
-                <!-- password gate -->
-                <div id="adminGate" class="bg-amber-50 rounded-xl p-5 mb-5 border border-amber-200">
-                    <label class="block font-medium text-slate-700 mb-2">🔐 Admin access required</label>
-                    <div class="flex gap-3">
-                        <input type="password" id="adminPassword" placeholder="Enter password" class="flex-1 border border-slate-300 rounded-xl p-2 bg-white">
-                        <button id="unlockAdminBtn" class="bg-slate-800 hover:bg-slate-900 text-white px-5 rounded-xl transition">Unlock</button>
+                <div id="gamesContent">
+                    <div class="text-center mb-6"><i class="fas fa-gamepad text-6xl text-purple-600"></i><div class="inline-block bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm mt-2"><i class="fas fa-calendar-check"></i> Every Friday, 4-5 PM</div></div>
+                    <div class="grid md:grid-cols-3 gap-5 mb-8">
+                        <div class="game-card bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-5 text-center border-2 border-transparent hover:border-purple-400" onclick="playGame('memory')"><i class="fas fa-brain text-4xl text-purple-600 mb-2"></i><h3 class="font-bold text-lg">Memory Match</h3><p class="text-sm">Boost cognitive function</p><div class="mt-2 text-purple-600 font-semibold">🎁 +50 Points</div></div>
+                        <div class="game-card bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-5 text-center border-2 border-transparent hover:border-green-400" onclick="playGame('typing')"><i class="fas fa-keyboard text-4xl text-green-600 mb-2"></i><h3 class="font-bold text-lg">Typing Racer</h3><p class="text-sm">Reduce stress & focus</p><div class="mt-2 text-green-600 font-semibold">🎁 +75 Points</div></div>
+                        <div class="game-card bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-5 text-center border-2 border-transparent hover:border-amber-400" onclick="playGame('quiz')"><i class="fas fa-question-circle text-4xl text-amber-600 mb-2"></i><h3 class="font-bold text-lg">Wellness Quiz</h3><p class="text-sm">Learn & earn rewards</p><div class="mt-2 text-amber-600 font-semibold">🎁 +100 Points</div></div>
                     </div>
-                    <p class="text-xs text-slate-500 mt-2">Demo password: <strong class="font-mono bg-white px-2 py-0.5 rounded">admin123</strong></p>
+                    <div class="bg-slate-50 rounded-xl p-5"><h3 class="font-bold text-lg mb-3"><i class="fas fa-trophy text-yellow-500"></i> Weekly Leaderboard</h3><div id="leaderboardList" class="space-y-2"></div></div>
                 </div>
-                
-                <!-- dashboard content hidden until auth -->
-                <div id="adminContent" class="hidden transition-all">
-                    <!-- KPI row -->
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-                        <div class="bg-gradient-to-br from-teal-50 to-white rounded-xl p-4 border border-teal-100 shadow-sm">
-                            <p class="text-slate-500 text-sm">📋 Total check-ins (all time)</p>
-                            <p id="totalCheckinsStat" class="text-3xl font-bold text-teal-700">0</p>
-                        </div>
-                        <div class="bg-gradient-to-br from-purple-50 to-white rounded-xl p-4 border border-purple-100 shadow-sm">
-                            <p class="text-slate-500 text-sm">🏢 High risk teams (avg > 65%)</p>
-                            <p id="highRiskTeamsStat" class="text-3xl font-bold text-purple-700">-</p>
-                        </div>
-                        <div class="bg-gradient-to-br from-slate-100 to-white rounded-xl p-4 border border-slate-200 shadow-sm">
-                            <p class="text-slate-500 text-sm">⚠️ Today's submissions</p>
-                            <p id="todaySubmissions" class="text-3xl font-bold text-slate-700">0</p>
-                        </div>
-                    </div>
+            </div>
+        </div>
 
-                    <!-- Team Risk Heatmap -->
-                    <div class="mb-8">
-                        <h3 class="font-semibold text-lg flex items-center gap-2 text-slate-700"><i class="fas fa-fire text-orange-500"></i> Team Risk Heatmap</h3>
-                        <div class="grid md:grid-cols-2 gap-4 mt-3">
-                            <div class="bg-slate-50 rounded-2xl p-4">
-                                <div class="flex justify-between mb-1"><span>🧑‍💻 Engineering</span><span id="engRisk" class="font-bold">72%</span></div>
-                                <div class="w-full bg-slate-200 rounded-full h-2.5"><div id="engBar" class="bg-red-500 h-2.5 rounded-full" style="width: 72%"></div></div>
-                                <div class="flex justify-between mt-2"><span>📈 Sales</span><span id="salesRisk" class="font-bold">45%</span></div>
-                                <div class="w-full bg-slate-200 rounded-full h-2.5"><div id="salesBar" class="bg-yellow-500 h-2.5 rounded-full" style="width: 45%"></div></div>
-                                <div class="flex justify-between mt-2"><span>🎨 Product</span><span id="prodRisk" class="font-bold">58%</span></div>
-                                <div class="w-full bg-slate-200 rounded-full h-2.5"><div id="prodBar" class="bg-orange-400 h-2.5 rounded-full" style="width: 58%"></div></div>
-                                <div class="flex justify-between mt-2"><span>⚙️ Operations</span><span id="opsRisk" class="font-bold">33%</span></div>
-                                <div class="w-full bg-slate-200 rounded-full h-2.5"><div id="opsBar" class="bg-emerald-500 h-2.5 rounded-full" style="width: 33%"></div></div>
-                            </div>
-                            <div class="bg-slate-50 rounded-2xl p-4 flex items-center justify-center text-slate-500 text-sm"><i class="fas fa-chart-line mr-2 text-teal-500"></i> Real-time aggregated risk (updated from check-ins)</div>
-                        </div>
-                    </div>
+        <!-- SECTION 4: AI CHAT -->
+        <div id="chatSection" class="hidden slide-in">
+            <div class="glass-card p-6 md:p-8">
+                <div class="flex justify-between items-start mb-4">
+                    <div><h2 class="text-2xl font-bold text-slate-800"><i class="fas fa-robot text-purple-600"></i> AI Wellness Companion</h2><p class="text-slate-500">24/7 support · Coping strategies · Confidential</p></div>
+                    <div id="proBadgeChat" class="bg-gradient-to-r from-amber-400 to-orange-500 text-white px-3 py-1 rounded-full text-xs font-bold">PRO FEATURE</div>
+                </div>
+                <div id="chatContent">
+                    <div id="chatMessages" class="h-96 overflow-y-auto bg-slate-50 rounded-xl p-4 mb-4 custom-scroll"></div>
+                    <div class="flex gap-2"><input type="text" id="chatInput" class="flex-1 p-3 border rounded-xl" placeholder="How are you feeling?"><button id="sendChatBtn" class="bg-purple-600 text-white px-6 rounded-xl hover:bg-purple-700">Send</button></div>
+                </div>
+            </div>
+        </div>
 
-                    <!-- Trend chart -->
-                    <div class="mb-4">
-                        <h3 class="font-semibold text-slate-700 mb-2"><i class="fas fa-chart-line"></i> 7-day avg risk trend</h3>
-                        <canvas id="riskTrendChart" height="180" style="max-height: 220px" class="bg-white rounded-xl p-2 shadow-sm"></canvas>
+        <!-- SECTION 5: HR DASHBOARD -->
+        <div id="adminSection" class="hidden slide-in">
+            <div class="glass-card p-6 md:p-8">
+                <h2 class="text-2xl font-bold mb-4"><i class="fas fa-chart-pie text-teal-600"></i> HR Analytics Dashboard</h2>
+                <div id="adminGate" class="bg-amber-50 rounded-xl p-4 mb-5"><input type="password" id="adminPassword" placeholder="Password: admin123" class="p-2 border rounded"><button id="unlockAdminBtn" class="bg-slate-800 text-white px-4 py-2 rounded ml-2">Unlock</button></div>
+                <div id="adminContent" class="hidden"><div class="grid md:grid-cols-3 gap-4 mb-6"><div class="bg-teal-50 p-4 rounded-xl"><div class="text-2xl font-bold" id="totalEmployees">0</div><div>Active Employees</div></div><div class="bg-red-50 p-4 rounded-xl"><div class="text-2xl font-bold" id="highRiskCount">0</div><div>High Risk Employees</div></div><div class="bg-purple-50 p-4 rounded-xl"><div class="text-2xl font-bold" id="avgBurnoutOrg">0%</div><div>Org Avg Burnout</div></div></div><canvas id="orgTrendChart" height="150"></canvas></div>
+            </div>
+        </div>
+
+        <!-- PRICING MODAL -->
+        <div id="pricingModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50" onclick="if(event.target===this) closePricing()">
+            <div class="bg-white rounded-2xl p-6 max-w-5xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+                <div class="flex justify-between items-center mb-6"><h2 class="text-2xl font-bold">🚀 Unlock All Features</h2><button onclick="closePricing()" class="text-3xl hover:text-gray-500">&times;</button></div>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="pricing-card border rounded-xl p-5 text-center">
+                        <i class="fas fa-seedling text-3xl text-green-500"></i>
+                        <h3 class="text-xl font-bold mt-2">Free</h3>
+                        <div class="text-3xl font-bold mt-2">$0</div>
+                        <ul class="mt-4 text-left space-y-2 text-sm"><li>✓ Basic check-ins (12 questions)</li><li>✗ Work hours tracking</li><li>✗ Fun Friday games</li><li>✗ AI Chat support</li></ul>
+                        <button class="mt-4 bg-gray-200 px-4 py-2 rounded-lg w-full font-semibold" disabled>Current Plan</button>
                     </div>
-                    <p class="text-xs text-slate-400 mt-3 text-center">🔒 Anonymized aggregates only · No individual data visible.</p>
+                    <div class="pricing-card pricing-popular border-2 border-teal-500 rounded-xl p-5 text-center relative bg-gradient-to-br from-white to-teal-50" onclick="upgradeToPro()">
+                        <i class="fas fa-rocket text-3xl text-teal-500"></i>
+                        <h3 class="text-xl font-bold mt-2">Pro</h3>
+                        <div class="text-3xl font-bold mt-2">$8<small class="text-sm">/mo</small></div>
+                        <ul class="mt-4 text-left space-y-2 text-sm"><li>✓ All Free features</li><li>✓ Work hours tracking</li><li>✓ Fun Friday games + leaderboard</li><li>✓ AI Wellness Chat</li><li>✓ Advanced analytics</li></ul>
+                        <button class="mt-4 bg-gradient-to-r from-teal-600 to-purple-600 text-white px-4 py-2 rounded-lg w-full font-semibold hover:opacity-90">Upgrade Now →</button>
+                    </div>
+                    <div class="pricing-card border rounded-xl p-5 text-center">
+                        <i class="fas fa-building text-3xl text-purple-500"></i>
+                        <h3 class="text-xl font-bold mt-2">Enterprise</h3>
+                        <div class="text-3xl font-bold mt-2">$15<small class="text-sm">/mo</small></div>
+                        <ul class="mt-4 text-left space-y-2 text-sm"><li>✓ All Pro features</li><li>✓ API access</li><li>✓ Custom reports</li><li>✓ Dedicated support</li></ul>
+                        <button class="mt-4 bg-purple-600 text-white px-4 py-2 rounded-lg w-full font-semibold hover:opacity-90" onclick="upgradeToPro()">Contact Sales</button>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
     <script>
-        // ---------- GLOBALS ----------
-        let currentUserCode = null;
-        let riskChartInstance = null;
-        // In-memory dataset: store each check-in { userCode, timestamp, riskScore, answersSum, dateStr }
-        let allCheckins = [];    // will load from localStorage
+        // ========== STATE ==========
+        let isPro = localStorage.getItem('mindsync_pro') === 'true';
+        let currentUserCode = localStorage.getItem('mindsync_user_code') || null;
+        let allCheckins = JSON.parse(localStorage.getItem('mindsync_checkins') || '[]');
+        let workHoursLogs = JSON.parse(localStorage.getItem('mindsync_hours') || '[]');
+        let gameScores = JSON.parse(localStorage.getItem('mindsync_scores') || '[]');
+        let hoursChart = null;
         
-        // Mock team mapping for demo: we assign random team based on user hash to illustrate heatmap dynamics
-        // For real product: teams would be passed; we simulate to show risk aggregation
-        const TEAMS = ['Engineering', 'Sales', 'Product', 'Operations'];
-        
-        function loadDataFromStorage() {
-            const stored = localStorage.getItem('mindsync_checkins');
-            if(stored) {
-                allCheckins = JSON.parse(stored);
-            } else {
-                // generate some mock demo data to make dashboard interesting
-                const mockDates = [];
-                const today = new Date();
-                for(let i=6; i>=0; i--) {
-                    let d = new Date();
-                    d.setDate(today.getDate() - i);
-                    mockDates.push(d.toISOString().split('T')[0]);
-                }
-                const mockRisks = [42, 39, 55, 61, 58, 67, 70];
-                for(let i=0; i<7; i++) {
-                    let fakeCode = "DEMO-" + Math.floor(Math.random()*900+100);
-                    allCheckins.push({ userCode: fakeCode, timestamp: mockDates[i] + "T12:00:00.000Z", riskScore: mockRisks[i], answersSum: mockRisks[i]/6.25, dateStr: mockDates[i] });
-                }
-                // extra for team diversity
-                allCheckins.push({ userCode: "ENG1", timestamp: new Date().toISOString(), riskScore: 78, answersSum: 12.5, dateStr: new Date().toISOString().split('T')[0] });
-                allCheckins.push({ userCode: "SALES2", timestamp: new Date().toISOString(), riskScore: 44, answersSum: 7, dateStr: new Date().toISOString().split('T')[0] });
-                allCheckins.push({ userCode: "PROD3", timestamp: new Date().toISOString(), riskScore: 62, answersSum: 10, dateStr: new Date().toISOString().split('T')[0] });
-                allCheckins.push({ userCode: "OPS4", timestamp: new Date().toISOString(), riskScore: 30, answersSum: 4.8, dateStr: new Date().toISOString().split('T')[0] });
-                localStorage.setItem('mindsync_checkins', JSON.stringify(allCheckins));
-            }
-        }
-        
-        function saveCheckins() {
-            localStorage.setItem('mindsync_checkins', JSON.stringify(allCheckins));
-        }
-        
-        function generateUniqueCode() {
-            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';
-            let code = '';
-            for(let i=0; i<6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-            return `MS-${code}`;
-        }
-        
-        // compute risk based on sum of answers (0-12) → 0-100%
-        function computeRiskFromSum(sum) {
-            return Math.min(100, Math.round(sum * 6.25));
-        }
-        
-        function renderCheckinResult(riskScore, userCode, previousRisk=null) {
-            const container = document.getElementById('checkinResult');
-            let riskColor = riskScore >= 70 ? 'text-red-600' : (riskScore >= 45 ? 'text-amber-600' : 'text-teal-600');
-            let trendHtml = '';
-            if(previousRisk !== null) {
-                let diff = riskScore - previousRisk;
-                let trendIcon = diff > 0 ? '<i class="fas fa-arrow-up text-red-500"></i>' : (diff < 0 ? '<i class="fas fa-arrow-down text-green-500"></i>' : '<i class="fas fa-minus text-slate-400"></i>');
-                trendHtml = `<div class="mt-4 bg-slate-50 p-3 rounded-xl text-sm">📈 Trend vs last check-in: ${trendIcon} ${Math.abs(diff)} points ${diff > 0 ? 'increase' : (diff < 0 ? 'decrease' : 'stable')}</div>`;
-            }
-            container.innerHTML = `
-                <div class="bg-gradient-to-r from-teal-50 to-purple-50 rounded-2xl p-5 border border-teal-100">
-                    <div class="flex justify-between items-center flex-wrap gap-2">
-                        <div><i class="fas fa-id-card text-teal-600"></i> <span class="font-mono font-bold text-lg">${userCode}</span></div>
-                        <div class="risk-badge px-4 py-1.5"><span class="font-bold ${riskColor}">🔥 Burnout Risk: ${riskScore}%</span></div>
-                    </div>
-                    <p class="mt-3 text-slate-600">${riskScore >= 70 ? '⚠️ High risk — consider support resources. Try our AI companion or speak to a counselor.' : (riskScore >= 45 ? '🟡 Moderate risk — micro-breaks and grounding techniques can help.' : '✅ Low risk — keep practicing healthy habits.')}</p>
-                    <button id="newCheckinBtn" class="mt-4 text-teal-600 text-sm underline">+ New check-in</button>
-                </div>
-                ${trendHtml}
-            `;
-            container.classList.remove('hidden');
-            document.getElementById('newCheckinBtn')?.addEventListener('click', () => {
-                document.getElementById('checkinFormContainer').classList.remove('hidden');
-                container.classList.add('hidden');
-                document.getElementById('trendInfo').classList.add('hidden');
-                // reset selects to 0
-                document.getElementById('q1').value = '0';
-                document.getElementById('q2').value = '0';
-                document.getElementById('q3').value = '0';
-                document.getElementById('q4').value = '0';
-            });
-            // store current user code
-            currentUserCode = userCode;
-            // show trend info button for returning
-            const trendDiv = document.getElementById('trendInfo');
-            trendDiv.innerHTML = `<i class="fas fa-chart-simple"></i> Your code: <span class="font-mono font-bold">${userCode}</span> — use same code next time to see trend.`;
-            trendDiv.classList.remove('hidden');
-        }
-        
-        function submitCheckin() {
-            const q1 = parseInt(document.getElementById('q1').value);
-            const q2 = parseInt(document.getElementById('q2').value);
-            const q3 = parseInt(document.getElementById('q3').value);
-            const q4 = parseInt(document.getElementById('q4').value);
-            const sum = q1+q2+q3+q4;
-            const risk = computeRiskFromSum(sum);
-            let userCode = currentUserCode;
-            if(!userCode) {
-                userCode = generateUniqueCode();
-                currentUserCode = userCode;
-            }
-            const now = new Date();
-            const dateStr = now.toISOString().split('T')[0];
-            // find previous checkins for same user
-            const prevCheckins = allCheckins.filter(c => c.userCode === userCode).sort((a,b)=> new Date(b.timestamp) - new Date(a.timestamp));
-            const previousRisk = prevCheckins.length ? prevCheckins[0].riskScore : null;
+        // ========== UPGRADE FUNCTION (INSTANT UNLOCK) ==========
+        function upgradeToPro() {
+            isPro = true;
+            localStorage.setItem('mindsync_pro', 'true');
             
-            // add new record
-            allCheckins.push({
-                userCode: userCode,
-                timestamp: now.toISOString(),
-                riskScore: risk,
-                answersSum: sum,
-                dateStr: dateStr
+            // Update UI elements
+            document.getElementById('proBadge').classList.remove('hidden');
+            document.getElementById('currentTierDisplay').innerHTML = '✨ Pro Plan ✨';
+            document.getElementById('upgradeBanner').classList.add('hidden');
+            
+            // Hide all PRO badges
+            ['proBadgeActivity', 'proBadgeGames', 'proBadgeChat'].forEach(badge => {
+                let el = document.getElementById(badge);
+                if(el) el.classList.add('hidden');
             });
-            saveCheckins();
-            // hide form container
-            document.getElementById('checkinFormContainer').classList.add('hidden');
-            renderCheckinResult(risk, userCode, previousRisk);
-            // update dashboard data sets if admin logged in and visible
-            refreshDashboardIfVisible();
+            
+            // Add feature-unlocked animation to all pro sections
+            ['activitySection', 'gamesSection', 'chatSection'].forEach(sectionId => {
+                let section = document.getElementById(sectionId);
+                if(section) section.classList.add('feature-unlocked');
+                setTimeout(() => {
+                    if(section) section.classList.remove('feature-unlocked');
+                }, 500);
+            });
+            
+            // Show success message with confetti
+            showConfetti();
+            alert('🎉 SUCCESS! Pro features unlocked!\n\n✅ Work Hours Tracking\n✅ Fun Friday Games\n✅ AI Wellness Chat\n\nEnjoy your premium experience!');
+            
+            // Refresh all pro features
+            refreshAllProFeatures();
+            closePricing();
+            
+            // If user is on a pro tab, refresh its content
+            if(!document.getElementById('activitySection').classList.contains('hidden')) {
+                refreshActivityContent();
+            }
+            if(!document.getElementById('gamesSection').classList.contains('hidden')) {
+                refreshGamesContent();
+            }
+            if(!document.getElementById('chatSection').classList.contains('hidden')) {
+                refreshChatContent();
+            }
         }
         
-        // ----- CHAT (Smart coping library no API key yet but ready for Claude)
-        function getCopingResponse(userMessage) {
-            const lowerMsg = userMessage.toLowerCase();
-            if (lowerMsg.includes('overwhelm') || lowerMsg.includes('stressed')) {
-                return "✨ Try the 5-4-3-2-1 grounding technique: Name 5 things you see, 4 you can touch, 3 you hear, 2 you smell, 1 you taste. This calms your nervous system in minutes.";
-            } else if (lowerMsg.includes('tired') || lowerMsg.includes('exhausted')) {
-                return "😴 Your energy matters. Take a 90-second ‘micro-break’ — stretch, hydrate, step away from screen. Short, frequent breaks recharge focus.";
-            } else if (lowerMsg.includes('focus') || lowerMsg.includes('concentrate')) {
-                return "🧠 Try the Pomodoro method: 25 min work, 5 min break. Set a timer and eliminate distractions just for that block. You'll build momentum.";
-            } else if (lowerMsg.includes('sad') || lowerMsg.includes('down')) {
-                return "💙 It's okay to feel low. Acknowledge it. Write down one small win from today. If feelings persist, consider talking to a counselor — we can help refer you.";
-            } else if (lowerMsg.includes('anxious')) {
-                return "🌿 Deep breathing: Inhale 4 sec, hold 4 sec, exhale 6 sec. Repeat 5 times. Your heart rate will slow. You are safe in this moment.";
-            } else {
-                return "🌸 Thanks for sharing. Regular check-ins and simple habits (sleep, walking, boundaries) protect against burnout. Want a quick coping tool or guided breathing?";
+        function showConfetti() {
+            for(let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    let confetti = document.createElement('div');
+                    confetti.className = 'confetti-particle';
+                    confetti.innerHTML = ['🎉', '✨', '🎊', '💎', '🚀', '⭐', '🔥'][Math.floor(Math.random() * 7)];
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.top = '-20px';
+                    confetti.style.fontSize = (15 + Math.random() * 20) + 'px';
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 1000);
+                }, i * 30);
             }
+        }
+        
+        function refreshAllProFeatures() {
+            refreshActivityContent();
+            refreshGamesContent();
+            refreshChatContent();
+            updateLeaderboard();
+        }
+        
+        function refreshActivityContent() {
+            let activityContent = document.getElementById('activityContent');
+            if(activityContent) {
+                activityContent.innerHTML = `
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-5 mb-6">
+                        <h3 class="font-bold text-lg mb-3"><i class="fas fa-calendar-alt text-blue-600"></i> Log Today's Work Hours</h3>
+                        <div class="grid md:grid-cols-3 gap-4">
+                            <div><label class="block text-sm font-medium mb-1">Start Time</label><input type="time" id="startTime" class="w-full p-2 border rounded-lg" value="09:00"></div>
+                            <div><label class="block text-sm font-medium mb-1">End Time</label><input type="time" id="endTime" class="w-full p-2 border rounded-lg" value="18:00"></div>
+                            <div><label class="block text-sm font-medium mb-1">Break (mins)</label><input type="number" id="breakMins" class="w-full p-2 border rounded-lg" value="60" min="0"></div>
+                        </div>
+                        <button id="logHoursBtn" class="mt-4 bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition"><i class="fas fa-save"></i> Log Working Hours</button>
+                    </div>
+                    <div class="grid md:grid-cols-4 gap-4 mb-6">
+                        <div class="bg-teal-50 rounded-xl p-4 text-center"><i class="fas fa-chart-line text-teal-600 text-2xl"></i><div class="text-2xl font-bold" id="avgHoursThisWeek">0</div><div class="text-sm">Avg Hours/Week</div></div>
+                        <div class="bg-orange-50 rounded-xl p-4 text-center"><i class="fas fa-exclamation-triangle text-orange-600 text-2xl"></i><div class="text-2xl font-bold" id="overtimeDays">0</div><div class="text-sm">Overtime Days (>9h)</div></div>
+                        <div class="bg-purple-50 rounded-xl p-4 text-center"><i class="fas fa-moon text-purple-600 text-2xl"></i><div class="text-2xl font-bold" id="shortSleepDays">0</div><div class="text-sm">Sleep-Deprived Days</div></div>
+                        <div class="bg-green-50 rounded-xl p-4 text-center"><i class="fas fa-trophy text-green-600 text-2xl"></i><div class="text-2xl font-bold" id="burnoutRiskScore">0%</div><div class="text-sm">Burnout Risk</div></div>
+                    </div>
+                    <canvas id="hoursChart" height="150"></canvas>
+                `;
+                document.getElementById('logHoursBtn')?.addEventListener('click', logWorkHours);
+                updateHoursDisplay();
+            }
+        }
+        
+        function refreshGamesContent() {
+            let gamesContent = document.getElementById('gamesContent');
+            if(gamesContent) {
+                gamesContent.innerHTML = `
+                    <div class="text-center mb-6"><i class="fas fa-gamepad text-6xl text-purple-600"></i><div class="inline-block bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm mt-2"><i class="fas fa-calendar-check"></i> Every Friday, 4-5 PM</div></div>
+                    <div class="grid md:grid-cols-3 gap-5 mb-8">
+                        <div class="game-card bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-5 text-center border-2 border-transparent hover:border-purple-400" onclick="playGame('memory')"><i class="fas fa-brain text-4xl text-purple-600 mb-2"></i><h3 class="font-bold text-lg">Memory Match</h3><p class="text-sm">Boost cognitive function</p><div class="mt-2 text-purple-600 font-semibold">🎁 +50 Points</div></div>
+                        <div class="game-card bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-5 text-center border-2 border-transparent hover:border-green-400" onclick="playGame('typing')"><i class="fas fa-keyboard text-4xl text-green-600 mb-2"></i><h3 class="font-bold text-lg">Typing Racer</h3><p class="text-sm">Reduce stress & focus</p><div class="mt-2 text-green-600 font-semibold">🎁 +75 Points</div></div>
+                        <div class="game-card bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-5 text-center border-2 border-transparent hover:border-amber-400" onclick="playGame('quiz')"><i class="fas fa-question-circle text-4xl text-amber-600 mb-2"></i><h3 class="font-bold text-lg">Wellness Quiz</h3><p class="text-sm">Learn & earn rewards</p><div class="mt-2 text-amber-600 font-semibold">🎁 +100 Points</div></div>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-5"><h3 class="font-bold text-lg mb-3"><i class="fas fa-trophy text-yellow-500"></i> Weekly Leaderboard</h3><div id="leaderboardList" class="space-y-2"></div></div>
+                `;
+                updateLeaderboard();
+            }
+        }
+        
+        function refreshChatContent() {
+            let chatContent = document.getElementById('chatContent');
+            if(chatContent) {
+                chatContent.innerHTML = `<div id="chatMessages" class="h-96 overflow-y-auto bg-slate-50 rounded-xl p-4 mb-4 custom-scroll"></div><div class="flex gap-2"><input type="text" id="chatInput" class="flex-1 p-3 border rounded-xl" placeholder="How are you feeling?"><button id="sendChatBtn" class="bg-purple-600 text-white px-6 rounded-xl hover:bg-purple-700">Send</button></div>`;
+                document.getElementById('sendChatBtn')?.addEventListener('click', sendChatMessage);
+                document.getElementById('chatInput')?.addEventListener('keypress', (e) => { if(e.key === 'Enter') sendChatMessage(); });
+                addChatMessage('bot', '👋 Hi! I\'m MindSync AI Pro. How are you feeling today? Share anything - stress, anxiety, or just need a break.');
+            }
+        }
+        
+        // ========== WORK HOURS FUNCTIONS ==========
+        function logWorkHours() {
+            let start = document.getElementById('startTime').value;
+            let end = document.getElementById('endTime').value;
+            let breakMins = parseInt(document.getElementById('breakMins').value);
+            let startHour = parseInt(start.split(':')[0]);
+            let endHour = parseInt(end.split(':')[0]);
+            let hours = (endHour - startHour) - (breakMins/60);
+            workHoursLogs.push({ date: new Date().toISOString().split('T')[0], hours: hours });
+            localStorage.setItem('mindsync_hours', JSON.stringify(workHoursLogs));
+            updateHoursDisplay();
+            alert(`✅ Logged ${hours.toFixed(1)} working hours`);
+        }
+        
+        function updateHoursDisplay() {
+            let last7 = workHoursLogs.slice(-7);
+            let avg = last7.length ? last7.reduce((s,d)=>s+d.hours,0)/last7.length : 0;
+            document.getElementById('avgHoursThisWeek') && (document.getElementById('avgHoursThisWeek').innerText = avg.toFixed(1));
+            let overtime = last7.filter(d=>d.hours>9).length;
+            document.getElementById('overtimeDays') && (document.getElementById('overtimeDays').innerText = overtime);
+            let riskScore = Math.min(100, Math.round(avg*8));
+            document.getElementById('burnoutRiskScore') && (document.getElementById('burnoutRiskScore').innerText = riskScore+'%');
+            
+            let ctx = document.getElementById('hoursChart')?.getContext('2d');
+            if(ctx) {
+                if(hoursChart) hoursChart.destroy();
+                hoursChart = new Chart(ctx, { type: 'bar', data: { labels: last7.map((_,i)=>['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]), datasets: [{ label: 'Hours Worked', data: last7.map(d=>d.hours), backgroundColor: '#0f766e', borderRadius: 8 }] }, options: { responsive: true, maintainAspectRatio: true } });
+            }
+        }
+        
+        // ========== GAMES FUNCTIONS ==========
+        function playGame(game) {
+            if(!isPro) { upgradeToPro(); return; }
+            let points = game === 'memory' ? 50 : (game === 'typing' ? 75 : 100);
+            if(!currentUserCode) { currentUserCode = `Player-${Math.random().toString(36).substr(2,4)}`; localStorage.setItem('mindsync_user_code', currentUserCode); }
+            gameScores.push({ user: currentUserCode, points: points, date: new Date().toISOString() });
+            localStorage.setItem('mindsync_scores', JSON.stringify(gameScores));
+            showConfetti();
+            alert(`🎉 Amazing! You earned ${points} wellness points! 🎉`);
+            updateLeaderboard();
+        }
+        
+        function updateLeaderboard() {
+            let scores = gameScores.reduce((acc, s) => { acc[s.user] = (acc[s.user]||0) + s.points; return acc; }, {});
+            let sorted = Object.entries(scores).sort((a,b)=>b[1]-a[1]).slice(0,5);
+            let leaderboardDiv = document.getElementById('leaderboardList');
+            if(leaderboardDiv) leaderboardDiv.innerHTML = sorted.map(([user, pts],i)=>`<div class="flex justify-between items-center p-2 bg-white rounded"><span class="font-bold">${i+1}. ${user.substring(0,12)}</span><span class="text-green-600 font-bold">${pts} pts</span></div>`).join('');
+            if(sorted.length===0) leaderboardDiv.innerHTML = '<p class="text-center text-slate-500">Play games to appear on leaderboard!</p>';
+        }
+        
+        // ========== AI CHAT FUNCTIONS ==========
+        function sendChatMessage() {
+            let msg = document.getElementById('chatInput')?.value;
+            if(!msg) return;
+            addChatMessage('user', msg);
+            setTimeout(() => addChatMessage('bot', getAIResponse(msg)), 500);
+            if(document.getElementById('chatInput')) document.getElementById('chatInput').value = '';
         }
         
         function addChatMessage(sender, text) {
-            const container = document.getElementById('chatMessages');
-            const msgDiv = document.createElement('div');
-            msgDiv.className = sender === 'user' ? 'flex justify-end' : 'flex justify-start';
-            msgDiv.innerHTML = `<div class="${sender === 'user' ? 'chat-bubble-user' : 'chat-bubble-bot'} max-w-[80%] px-4 py-2 shadow-sm">${text}</div>`;
-            container.appendChild(msgDiv);
+            let container = document.getElementById('chatMessages');
+            if(!container) return;
+            let div = document.createElement('div');
+            div.className = `mb-3 ${sender === 'user' ? 'text-right' : 'text-left'}`;
+            div.innerHTML = `<span class="inline-block p-3 rounded-xl max-w-[80%] ${sender === 'user' ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white' : 'bg-slate-200 text-slate-700'}">${text}</span>`;
+            container.appendChild(div);
             container.scrollTop = container.scrollHeight;
         }
         
-        function sendChatMessage() {
-            const input = document.getElementById('chatInput');
-            const msg = input.value.trim();
-            if(!msg) return;
-            addChatMessage('user', msg);
-            const botReply = getCopingResponse(msg);
-            setTimeout(() => addChatMessage('bot', botReply), 300);
-            input.value = '';
+        function getAIResponse(msg) {
+            let m = msg.toLowerCase();
+            if(m.includes('overwhelm') || m.includes('stress')) return "🧘 **Grounding Technique (5-4-3-2-1):**\n• 5 things you see\n• 4 things you can touch\n• 3 things you hear\n• 2 things you smell\n• 1 thing you taste\nThis brings you back to the present moment.";
+            if(m.includes('tired') || m.includes('exhausted')) return "😴 **Energy Boost:** Take a 90-second micro-break. Stand up, stretch, drink cold water. Your energy will reset!";
+            if(m.includes('focus') || m.includes('concentrate')) return "🎯 **Pomodoro Technique:** Work 25 min, break 5 min. After 4 cycles, take a longer break. You'll be more productive!";
+            if(m.includes('anxious')) return "🌬️ **Box Breathing:** Inhale 4 sec → Hold 4 sec → Exhale 4 sec → Hold 4 sec. Repeat 5 times. Feel calmer?";
+            if(m.includes('lonely')) return "🤝 **Connection matters:** Reach out to one colleague today. Even a 2-min chat reduces isolation. You're not alone!";
+            return "💚 Thanks for sharing. Remember: small breaks, good sleep, and talking to someone helps. Want specific coping strategies? Just ask!";
         }
         
-        // ---------------- DASHBOARD: compute aggregates from allCheckins  ----------------
-        function computeTeamRiskMapping() {
-            // we simulate team mapping based on userCode hash (deterministic) for realistic prototype
-            let teamRiskSums = { Engineering: { total:0, count:0 }, Sales: { total:0, count:0 }, Product: { total:0, count:0 }, Operations: { total:0, count:0 } };
-            allCheckins.forEach(record => {
-                let hash = 0;
-                for(let i=0; i<record.userCode.length; i++) hash += record.userCode.charCodeAt(i);
-                const teamIndex = hash % TEAMS.length;
-                const team = TEAMS[teamIndex];
-                if(teamRiskSums[team]) {
-                    teamRiskSums[team].total += record.riskScore;
-                    teamRiskSums[team].count += 1;
-                } else {
-                    teamRiskSums[team] = { total: record.riskScore, count:1 };
-                }
-            });
-            let avgRisks = {};
-            for(let t of TEAMS) {
-                let avg = teamRiskSums[t].count ? Math.round(teamRiskSums[t].total / teamRiskSums[t].count) : (t==='Engineering'? 72: t==='Sales'?45: t==='Product'?58:33);
-                avgRisks[t] = avg;
-            }
-            return avgRisks;
-        }
-        
-        function updateDashboardUI() {
-            const risks = computeTeamRiskMapping();
-            document.getElementById('engRisk').innerText = risks.Engineering + '%';
-            document.getElementById('salesRisk').innerText = risks.Sales + '%';
-            document.getElementById('prodRisk').innerText = risks.Product + '%';
-            document.getElementById('opsRisk').innerText = risks.Operations + '%';
-            document.getElementById('engBar').style.width = risks.Engineering + '%';
-            document.getElementById('salesBar').style.width = risks.Sales + '%';
-            document.getElementById('prodBar').style.width = risks.Product + '%';
-            document.getElementById('opsBar').style.width = risks.Operations + '%';
-            const highRiskCount = Object.values(risks).filter(r => r > 65).length;
-            document.getElementById('highRiskTeamsStat').innerHTML = highRiskCount;
-            const totalCheckins = allCheckins.length;
-            document.getElementById('totalCheckinsStat').innerText = totalCheckins;
-            const todayDate = new Date().toISOString().split('T')[0];
-            const todayCount = allCheckins.filter(c => c.dateStr === todayDate).length;
-            document.getElementById('todaySubmissions').innerText = todayCount;
-            
-            // trend chart: last 7 days average risk
-            const last7Days = [];
-            for(let i=6; i>=0; i--) {
-                let d = new Date();
-                d.setDate(d.getDate() - i);
-                last7Days.push(d.toISOString().split('T')[0]);
-            }
-            const dailyAvg = last7Days.map(date => {
-                const dayRecords = allCheckins.filter(c => c.dateStr === date);
-                if(dayRecords.length === 0) return null;
-                const avg = dayRecords.reduce((s,rec)=> s+rec.riskScore,0)/dayRecords.length;
-                return Math.round(avg);
-            });
-            const labels = last7Days.map(d => d.slice(5));
-            const chartData = dailyAvg.map(v => v !== null ? v : undefined);
-            if(riskChartInstance) riskChartInstance.destroy();
-            const ctx = document.getElementById('riskTrendChart').getContext('2d');
-            riskChartInstance = new Chart(ctx, {
-                type: 'line',
-                data: { labels: labels, datasets: [{ label: 'Avg burnout risk (%)', data: chartData, borderColor: '#0d9488', backgroundColor: 'rgba(13,148,136,0.1)', tension: 0.3, fill: true, pointBackgroundColor: '#7c3aed' }] },
-                options: { responsive: true, maintainAspectRatio: true }
-            });
-        }
-        
-        function refreshDashboardIfVisible() {
-            const adminContent = document.getElementById('adminContent');
-            if(adminContent && adminContent.classList.contains('hidden')) return;
-            updateDashboardUI();
-        }
-        
-        // admin authentication
-        document.getElementById('unlockAdminBtn')?.addEventListener('click', () => {
-            const pwd = document.getElementById('adminPassword').value;
-            if(pwd === 'admin123') {
-                document.getElementById('adminGate').classList.add('hidden');
-                document.getElementById('adminContent').classList.remove('hidden');
-                updateDashboardUI();
-            } else {
-                alert('Wrong password. Use: admin123');
-            }
+        // ========== CHECK-IN SUBMIT ==========
+        document.getElementById('submitCheckinBtn')?.addEventListener('click', () => {
+            let sum = 0;
+            for(let i=1;i<=12;i++) { sum += parseInt(document.getElementById(`q${i}`)?.value || 0); }
+            let risk = Math.min(100, Math.round((sum/48)*100));
+            if(!currentUserCode) { currentUserCode = `MS-${Math.random().toString(36).substr(2,6).toUpperCase()}`; localStorage.setItem('mindsync_user_code', currentUserCode); }
+            allCheckins.push({ userCode: currentUserCode, riskScore: risk, timestamp: new Date().toISOString() });
+            localStorage.setItem('mindsync_checkins', JSON.stringify(allCheckins));
+            document.getElementById('checkinFormContainer').classList.add('hidden');
+            document.getElementById('checkinResult').innerHTML = `
+                <div class="bg-gradient-to-r from-teal-50 to-purple-50 p-6 rounded-xl text-center slide-in">
+                    <div class="text-6xl mb-2">${risk>=70?'🔥':risk>=45?'⚠️':'💚'}</div>
+                    <div class="text-3xl font-bold ${risk>=70?'text-red-600':risk>=45?'text-orange-500':'text-green-600'}">${risk}% Burnout Risk</div>
+                    <div class="text-sm text-slate-600 mt-2">${risk>=70?'High risk - consider support resources':risk>=45?'Moderate risk - take micro-breaks':'Low risk - keep healthy habits'}</div>
+                    <div class="mt-4 p-3 bg-white rounded-lg"><i class="fas fa-id-card text-teal-600"></i> <span class="font-mono font-bold">${currentUserCode}</span></div>
+                    <button onclick="location.reload()" class="mt-4 bg-teal-600 text-white px-6 py-2 rounded-lg hover:bg-teal-700">New Check-in</button>
+                </div>
+            `;
         });
         
-        // TABS logic
-        const checkinSec = document.getElementById('checkinSection');
-        const chatSec = document.getElementById('chatSection');
-        const adminSec = document.getElementById('adminSection');
-        const tabCheckin = document.getElementById('tabCheckinBtn');
-        const tabChat = document.getElementById('tabChatBtn');
-        const tabAdmin = document.getElementById('tabAdminBtn');
+        // ========== ADMIN DASHBOARD ==========
+        document.getElementById('unlockAdminBtn')?.addEventListener('click', () => {
+            let pwd = document.getElementById('adminPassword')?.value;
+            if(pwd === 'admin123') {
+                document.getElementById('adminGate').style.display = 'none';
+                document.getElementById('adminContent').classList.remove('hidden');
+                let uniqueUsers = [...new Set(allCheckins.map(c=>c.userCode))];
+                document.getElementById('totalEmployees').innerText = uniqueUsers.length;
+                let highRisk = allCheckins.filter(c=>c.riskScore>70).length;
+                document.getElementById('highRiskCount').innerText = highRisk;
+                let avg = Math.round(allCheckins.reduce((s,c)=>s+c.riskScore,0)/allCheckins.length);
+                document.getElementById('avgBurnoutOrg').innerText = avg+'%';
+            } else alert('Wrong password. Use: admin123');
+        });
         
-        function setActiveTab(active) {
-            [checkinSec, chatSec, adminSec].forEach(sec => sec.classList.add('hidden'));
-            if(active === 'checkin') checkinSec.classList.remove('hidden');
-            if(active === 'chat') chatSec.classList.remove('hidden');
-            if(active === 'admin') adminSec.classList.remove('hidden');
-            const btns = [tabCheckin, tabChat, tabAdmin];
-            btns.forEach(btn=> btn.classList.remove('tab-active','bg-gradient-to-r','from-teal-600','to-purple-700','text-white'));
-            btns.forEach(btn=> btn.classList.add('tab-inactive'));
-            if(active === 'checkin') { tabCheckin.classList.remove('tab-inactive'); tabCheckin.classList.add('tab-active','bg-gradient-to-r','from-teal-600','to-purple-700','text-white'); }
-            if(active === 'chat') { tabChat.classList.remove('tab-inactive'); tabChat.classList.add('tab-active','bg-gradient-to-r','from-teal-600','to-purple-700','text-white'); }
-            if(active === 'admin') { tabAdmin.classList.remove('tab-inactive'); tabAdmin.classList.add('tab-active','bg-gradient-to-r','from-teal-600','to-purple-700','text-white'); }
-            if(active === 'admin' && document.getElementById('adminContent').classList.contains('hidden') === false) updateDashboardUI();
+        // ========== TAB SWITCHING ==========
+        function switchTab(tab) {
+            ['checkin','activity','games','chat','admin'].forEach(t => { document.getElementById(t+'Section').classList.add('hidden'); });
+            document.getElementById(tab+'Section').classList.remove('hidden');
+            
+            let btns = ['tabCheckinBtn', 'tabActivityBtn', 'tabGamesBtn', 'tabChatBtn', 'tabAdminBtn'];
+            btns.forEach(btnId => { let btn = document.getElementById(btnId); if(btn) { btn.classList.remove('tab-active'); btn.classList.add('tab-inactive'); } });
+            let activeBtn = document.getElementById('tab'+tab.charAt(0).toUpperCase()+tab.slice(1)+'Btn');
+            if(activeBtn) { activeBtn.classList.remove('tab-inactive'); activeBtn.classList.add('tab-active'); }
+            
+            if(tab === 'activity' && isPro) updateHoursDisplay();
+            if(tab === 'games' && isPro) updateLeaderboard();
         }
         
-        tabCheckin.onclick = () => setActiveTab('checkin');
-        tabChat.onclick = () => setActiveTab('chat');
-        tabAdmin.onclick = () => setActiveTab('admin');
+        document.getElementById('tabCheckinBtn')?.addEventListener('click', () => switchTab('checkin'));
+        document.getElementById('tabActivityBtn')?.addEventListener('click', () => switchTab('activity'));
+        document.getElementById('tabGamesBtn')?.addEventListener('click', () => switchTab('games'));
+        document.getElementById('tabChatBtn')?.addEventListener('click', () => switchTab('chat'));
+        document.getElementById('tabAdminBtn')?.addEventListener('click', () => switchTab('admin'));
         
-        // event listeners
-        document.getElementById('submitCheckinBtn')?.addEventListener('click', submitCheckin);
-        document.getElementById('sendChatBtn')?.addEventListener('click', sendChatMessage);
-        document.getElementById('chatInput')?.addEventListener('keypress', (e) => { if(e.key === 'Enter') sendChatMessage(); });
+        // ========== PRICING MODAL ==========
+        function showPricing() { document.getElementById('pricingModal').classList.remove('hidden'); document.getElementById('pricingModal').classList.add('flex'); }
+        function closePricing() { document.getElementById('pricingModal').classList.add('hidden'); document.getElementById('pricingModal').classList.remove('flex'); }
         
-        // init
-        loadDataFromStorage();
-        setActiveTab('checkin');
-        // prefill random user code scenario but keep consistent possibility
-        const existingDemo = allCheckins.find(c => c.userCode && c.userCode.startsWith('MS'));
-        if(existingDemo) currentUserCode = existingDemo.userCode;
+        // ========== INITIALIZE ==========
+        if(isPro) {
+            document.getElementById('proBadge').classList.remove('hidden');
+            document.getElementById('currentTierDisplay').innerHTML = '✨ Pro Plan ✨';
+            document.getElementById('upgradeBanner').classList.add('hidden');
+            ['proBadgeActivity', 'proBadgeGames', 'proBadgeChat'].forEach(badge => { let el = document.getElementById(badge); if(el) el.classList.add('hidden'); });
+            refreshAllProFeatures();
+        }
         
-        // default chat welcome
-        addChatMessage('bot', "👋 Hi, I'm your AI wellness companion. How are you feeling today? Share anything — stress, focus, or just need a break idea.");
+        switchTab('checkin');
+        addChatMessage('bot', '👋 Hi! I\'m MindSync AI. How are you feeling today? Share anything - stress, anxiety, or just need a break.');
+        
+        window.upgradeToPro = upgradeToPro;
+        window.showPricing = showPricing;
+        window.closePricing = closePricing;
+        window.playGame = playGame;
     </script>
 </body>
 </html>
